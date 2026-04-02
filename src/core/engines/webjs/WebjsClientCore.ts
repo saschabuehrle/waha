@@ -392,11 +392,21 @@ export class WebjsClientCore extends Client {
   public async findPNByLid(lid: string): Promise<string> {
     const pn = await this.pupPage.evaluate(async (lid) => {
       // @ts-ignore
-      const WAWebApiContact = window.Store.LidUtils;
+      const WAWebApiContact = window.Store?.LidUtils;
       // @ts-ignore
-      const WAWebWidFactory = window.Store.WidFactory;
+      const WAWebWidFactory = window.Store?.WidFactory;
+
+      if (!WAWebApiContact || !WAWebWidFactory) {
+        return null;
+      }
+
+      await WAWebApiContact.warmUpAllLidPnMappings();
 
       const wid = WAWebWidFactory.createWid(lid);
+      if (!wid) {
+        return null;
+      }
+
       const result = WAWebApiContact.getPhoneNumber(wid);
       return result ? result._serialized : null;
     }, lid);
