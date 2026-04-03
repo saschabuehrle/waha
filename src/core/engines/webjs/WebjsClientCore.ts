@@ -389,16 +389,28 @@ export class WebjsClientCore extends Client {
     return count;
   }
 
-  public async findPNByLid(lid: string): Promise<string> {
+  public async findPNByLid(lid: string): Promise<string | null> {
     const pn = await this.pupPage.evaluate(async (lid) => {
       // @ts-ignore
-      const WAWebApiContact = window.Store.LidUtils;
+      const WAWebApiContact = window.Store?.LidUtils;
       // @ts-ignore
-      const WAWebWidFactory = window.Store.WidFactory;
+      const WAWebWidFactory = window.Store?.WidFactory;
 
-      const wid = WAWebWidFactory.createWid(lid);
-      const result = WAWebApiContact.getPhoneNumber(wid);
-      return result ? result._serialized : null;
+      if (!WAWebApiContact || !WAWebWidFactory) {
+        return null;
+      }
+
+      if (typeof WAWebApiContact.warmUpAllLidPnMappings === 'function') {
+        await WAWebApiContact.warmUpAllLidPnMappings();
+      }
+
+      try {
+        const wid = WAWebWidFactory.createWid(lid);
+        const result = WAWebApiContact.getPhoneNumber(wid);
+        return result ? result._serialized : null;
+      } catch {
+        return null;
+      }
     }, lid);
     return pn;
   }

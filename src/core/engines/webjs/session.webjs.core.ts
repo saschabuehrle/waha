@@ -1228,7 +1228,7 @@ export class WhatsappSessionWebJSCore extends WhatsappSession {
     const phoneNumber = await this.whatsapp.findPNByLid(lid);
     return {
       lid: lid,
-      pn: phoneNumber,
+      pn: phoneNumber ?? undefined,
     };
   }
 
